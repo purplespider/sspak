@@ -27,13 +27,13 @@ class SSPak {
 			"save" => array(
 				"description" => "Save an .sspak file from a SilverStripe site.",
 				"unnamedArgs" => array("webroot", "sspak file"),
-				"namedArgs" => array("identity"),
+				"namedArgs" => array("identity", "php-command"),
 				"method" => "save",
 			),
 			"load" => array(
 				"description" => "Load an .sspak file into a SilverStripe site. Does not backup - be careful!",
 				"unnamedArgs" => array("sspak file", "[webroot]"),
-				"namedArgs" => array("identity"),
+				"namedArgs" => array("identity", "php-command"),
 				"namedFlags" => array("drop-db"),
 				"method" => "load",
 			),
@@ -265,6 +265,7 @@ EOM;
 		}
 		if(!empty($namedArgs['from-sudo'])) $webroot->setSudo($namedArgs['from-sudo']);
 		else if(!empty($namedArgs['sudo'])) $webroot->setSudo($namedArgs['sudo']);
+		if(!empty($namedArgs['php-command'])) $webroot->setPhpCommand($namedArgs['php-command']);
 
 		// Look up which parts of the sspak are going to be saved
 		$pakParts = $args->pakParts();
@@ -422,6 +423,7 @@ EOM;
 			// SSH private key
 			$webroot->setSSHItentityFile($namedArgs['identity']);
 		}
+		if(!empty($namedArgs['php-command'])) $webroot->setPhpCommand($namedArgs['php-command']);
 
 		// Validation
 		if(!$sspak->exists()) throw new Exception( "File '$file' doesn't exist.");
@@ -453,6 +455,9 @@ EOM;
 		$webroot = new Webroot($webrootDir, $executor);
 		$webroot->setSudo($args->sudo('to'));
 		$pakParts = $args->pakParts();
+
+		$namedArgs = $args->getNamedArgs();
+		if(!empty($namedArgs['php-command'])) $webroot->setPhpCommand($namedArgs['php-command']);
 
 		// Validation
 		if($webroot->exists($webroot->getPath())) throw new Exception( "Webroot '$webrootDir' already exists.");

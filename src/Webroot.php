@@ -6,9 +6,14 @@
 class Webroot extends FilesystemEntity {
 	protected $sudo = null;
 	protected $details = null;
+	protected $phpCommand = 'php';
 
 	public function setSudo($sudo) {
 		$this->sudo = $sudo;
+	}
+
+	public function setPhpCommand($phpCommand) {
+		$this->phpCommand = $phpCommand;
 	}
 
 	/**
@@ -31,7 +36,7 @@ class Webroot extends FilesystemEntity {
 		$remoteSniffer = '/tmp/sspak-sniffer-' . rand(100000,999999) . '.php';
 		$this->uploadContent($snifferFileContent, $remoteSniffer);
 
-		$result = $this->execSudo(array('/usr/bin/env', 'php', $remoteSniffer, $this->path));
+		$result = $this->execSudo(array('/usr/bin/env', $this->phpCommand, $remoteSniffer, $this->path));
 		$this->unlink($remoteSniffer);
 
 		$parsed = @unserialize($result['output']);
